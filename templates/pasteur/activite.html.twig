@@ -1,0 +1,582 @@
+{# templates/pasteur/activite.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {% if action == 'index' %}
+        Activités
+    {% elseif action == 'show' %}
+        {{ activite.titre }}
+    {% elseif action == 'new' %}
+        Nouvelle activité
+    {% elseif action == 'edit' %}
+        Modifier {{ activite.titre }}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% if action == 'index' %}
+        <div class="container-fluid py-4">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <!-- En-tête avec statistiques -->
+                    <div class="card bg-gradient-success text-white shadow-lg border-0">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h1 class="h2 mb-2">
+                                    <i class="fas fa-calendar-alt me-2"></i>Activités
+                                </h1>
+                                <p class="mb-0 opacity-8">Gestion des activités et horaires</p>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="text-end me-3">
+                                    <span class="h3 mb-0 fw-bold">{{ activites|length }}</span>
+                                    <small class="d-block">Activités</small>
+                                </div>
+                                <a href="{{ path('pasteur_activite_new') }}" class="btn btn-light btn-lg">
+                                    <i class="fas fa-plus-circle me-2"></i>Nouvelle activité
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages Flash -->
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            <!-- STATISTIQUES RAPIDES -->
+            <div class="row g-3 mb-4">
+                {% set stats = {
+                    'lundi': {'label': 'Lundi', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'lundi')|length},
+                    'mardi': {'label': 'Mardi', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'mardi')|length},
+                    'mercredi': {'label': 'Mercredi', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'mercredi')|length},
+                    'jeudi': {'label': 'Jeudi', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'jeudi')|length},
+                    'vendredi': {'label': 'Vendredi', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'vendredi')|length},
+                    'samedi': {'label': 'Samedi', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'samedi')|length},
+                    'dimanche': {'label': 'Dimanche', 'icon': 'fa-solid fa-calendar-day', 'count': activites|filter(a => a.jourSemaine == 'dimanche')|length},
+                } %}
+                
+                {% for key, stat in stats %}
+                    <div class="col-md-3 col-lg">
+                        <div class="card bg-success bg-opacity-10 border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-3">
+                                <div class="d-inline-block p-2 rounded-circle bg-success bg-opacity-25 mb-2">
+                                    <i class="{{ stat.icon }} fa-lg text-success"></i>
+                                </div>
+                                <h3 class="h5 mb-1 fw-bold">{{ stat.count }}</h3>
+                                <small class="text-muted">{{ stat.label }}</small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- LISTE DES ACTIVITÉS -->
+            {% if activites|length > 0 %}
+                {# Group by day #}
+                {% set jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] %}
+                
+                {% for jour in jours %}
+                    {% set activitesDuJour = activites|filter(a => a.jourSemaine == jour) %}
+                    
+                    {% if activitesDuJour|length > 0 %}
+                        <div class="card mb-4 border-success border-start border-4 shadow-sm">
+                            <div class="card-header bg-success text-white py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-calendar-day fa-lg me-2"></i>
+                                    <h5 class="mb-0 flex-grow-1">{{ jour|capitalize }}</h5>
+                                    <span class="badge bg-white text-success rounded-pill px-3 py-2">
+                                        {{ activitesDuJour|length }} activité{% if activitesDuJour|length > 1 %}s{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped mb-0">
+                                        <thead class="bg-light">
+                                            <tr>
+                                                <th class="px-3 py-3">Heure</th>
+                                                <th class="px-3 py-3">Titre</th>
+                                                <th class="px-3 py-3">Lieu</th>
+                                                <th class="px-3 py-3">Catégorie</th>
+                                                <th class="px-3 py-3">Description</th>
+                                                <th class="px-3 py-3 text-end">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for activite in activitesDuJour|sort((a, b) => a.heureDebut <=> b.heureDebut) %}
+                                                <tr class="align-middle">
+                                                    <td class="px-3">
+                                                        <span class="badge bg-success bg-opacity-25 text-success fw-bold p-2">
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            {{ activite.heureDebut|date('H:i') }}
+                                                            {% if activite.heureFin %}
+                                                                - {{ activite.heureFin|date('H:i') }}
+                                                            {% endif %}
+                                                        </span>
+                                                    </td>
+                                                    <td class="px-3 fw-semibold">{{ activite.titre }}</td>
+                                                    <td class="px-3">
+                                                        {% if activite.lieu %}
+                                                            <i class="fas fa-map-marker-alt text-success me-1"></i>
+                                                            {{ activite.lieu }}
+                                                        {% else %}
+                                                            <span class="text-muted">-</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="px-3">
+                                                        {% if activite.categorie %}
+                                                            <span class="badge bg-info">{{ activite.categorie }}</span>
+                                                        {% else %}
+                                                            <span class="text-muted">-</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="px-3">
+                                                        {% if activite.description %}
+                                                            <span class="small">{{ activite.description|slice(0, 50) ~ '...' }}</span>
+                                                        {% else %}
+                                                            <span class="text-muted small">-</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="px-3 text-end">
+                                                        <div class="btn-group btn-group-sm">
+                                                            <a href="{{ path('pasteur_activite_show', {id: activite.id}) }}" 
+                                                               class="btn btn-outline-success" 
+                                                               title="Voir">
+                                                                <i class="fas fa-eye"></i>
+                                                            </a>
+                                                            <a href="{{ path('pasteur_activite_edit', {id: activite.id}) }}" 
+                                                               class="btn btn-outline-warning" 
+                                                               title="Modifier">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                            <button type="button" 
+                                                                    class="btn btn-outline-danger" 
+                                                                    title="Supprimer"
+                                                                    data-bs-toggle="modal" 
+                                                                    data-bs-target="#deleteModal{{ activite.id }}">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
+
+                                                        <!-- Modal de suppression -->
+                                                        <div class="modal fade" id="deleteModal{{ activite.id }}" tabindex="-1">
+                                                            <div class="modal-dialog">
+                                                                <div class="modal-content">
+                                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title">
+                                                            <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body text-center py-4">
+                                                        <i class="fas fa-trash-alt fa-4x text-danger mb-3"></i>
+                                                        <p>Êtes-vous sûr de vouloir supprimer l'activité</p>
+                                                        <p class="fw-bold fs-5">"{{ activite.titre }}" ?</p>
+                                                        <p class="text-danger small">Cette action est irréversible.</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                        <form method="post" action="{{ path('pasteur_activite_delete', {id: activite.id}) }}">
+                                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ activite.id) }}">
+                                                            <button type="submit" class="btn btn-danger">
+                                                                <i class="fas fa-trash me-2"></i>Supprimer
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="card shadow-sm border-success border-start border-4">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-calendar-times fa-4x text-success mb-3 opacity-50"></i>
+                        <h5>Aucune activité planifiée</h5>
+                        <p class="text-muted">Commencez par créer votre première activité</p>
+                        <a href="{{ path('pasteur_activite_new') }}" class="btn btn-success">
+                            <i class="fas fa-plus-circle me-2"></i>Créer une activité
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+    {% elseif action == 'show' %}
+        <div class="container-fluid py-4">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-success border-start border-4 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h2 class="h4 mb-0">
+                                    <i class="fas fa-calendar-alt me-2"></i>{{ activite.titre }}
+                                </h2>
+                                <div>
+                                    <a href="{{ path('pasteur_activite_index') }}" class="btn btn-light btn-sm me-2">
+                                        <i class="fas fa-arrow-left me-1"></i>Retour
+                                    </a>
+                                    <a href="{{ path('pasteur_activite_edit', {id: activite.id}) }}" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit me-1"></i>Modifier
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th style="width: 150px;" class="text-success"><i class="fas fa-calendar-day me-2"></i>Jour :</th>
+                                            <td>
+                                                <span class="badge bg-success fs-6 p-2">{{ activite.jourSemaine|capitalize }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th class="text-success"><i class="fas fa-clock me-2"></i>Heure :</th>
+                                            <td>
+                                                <span class="badge bg-info fs-6 p-2">
+                                                    {{ activite.heureDebut|date('H:i') }}
+                                                    {% if activite.heureFin %}
+                                                        - {{ activite.heureFin|date('H:i') }}
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th class="text-success"><i class="fas fa-map-marker-alt me-2"></i>Lieu :</th>
+                                            <td>{{ activite.lieu ? activite.lieu : 'Non spécifié' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="text-success"><i class="fas fa-tag me-2"></i>Catégorie :</th>
+                                            <td>
+                                                {% if activite.categorie %}
+                                                    <span class="badge bg-info">{{ activite.categorie }}</span>
+                                                {% else %}
+                                                    Non spécifié
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th class="text-success"><i class="fas fa-info-circle me-2"></i>Statut :</th>
+                                            <td>
+                                                <span class="badge bg-success">Active</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    
+                                    {% if activite.description %}
+                                        <div class="mt-4">
+                                            <h6 class="text-success fw-bold mb-3">
+                                                <i class="fas fa-align-left me-2"></i>Description
+                                            </h6>
+                                            <div class="border rounded p-3 bg-light">
+                                                {{ activite.description|nl2br }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elseif action == 'new' or action == 'edit' %}
+        <div class="container-fluid py-4">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card border-success border-start border-4 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h2 class="h4 mb-0">
+                                {% if action == 'new' %}
+                                    <i class="fas fa-plus-circle me-2"></i>Nouvelle activité
+                                {% else %}
+                                    <i class="fas fa-edit me-2"></i>Modifier {{ activite.titre }}
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            {% for message in app.flashes('success') %}
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        {{ form_label(form.titre, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                        {{ form_widget(form.titre, {'attr': {'class': 'form-control border-success border-opacity-25'}}) }}
+                                        {{ form_errors(form.titre) }}
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        {{ form_label(form.jourSemaine, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                        {{ form_widget(form.jourSemaine, {'attr': {'class': 'form-control border-success border-opacity-25'}}) }}
+                                        {{ form_errors(form.jourSemaine) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form_label(form.heureDebut, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                        {{ form_widget(form.heureDebut, {'attr': {'class': 'form-control border-success border-opacity-25', 'type': 'time'}}) }}
+                                        {{ form_errors(form.heureDebut) }}
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form_label(form.heureFin, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                        {{ form_widget(form.heureFin, {'attr': {'class': 'form-control border-success border-opacity-25', 'type': 'time'}}) }}
+                                        <div class="form-text text-success">Optionnel</div>
+                                        {{ form_errors(form.heureFin) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.lieu, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                {{ form_widget(form.lieu, {'attr': {'class': 'form-control border-success border-opacity-25', 'placeholder': 'Ex: Salle principale, Jardin, Église...'}}) }}
+                                {{ form_errors(form.lieu) }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.categorie, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                {{ form_widget(form.categorie, {'attr': {'class': 'form-control border-success border-opacity-25'}}) }}
+                                {{ form_errors(form.categorie) }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.description, null, {'label_attr': {'class': 'form-label fw-bold text-success'}}) }}
+                                {{ form_widget(form.description, {'attr': {'class': 'form-control border-success border-opacity-25', 'rows': 5, 'placeholder': 'Décrivez l\'activité en détail...'}}) }}
+                                {{ form_errors(form.description) }}
+                            </div>
+
+                            <hr class="border-success border-opacity-25">
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{{ path('pasteur_activite_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Annuler
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check me-2"></i>
+                                    {% if action == 'new' %}
+                                        Enregistrer
+                                    {% else %}
+                                        Mettre à jour
+                                    {% endif %}
+                                </button>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .bg-gradient-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+        
+        .border-success {
+            border-color: #28a745 !important;
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(45deg, #218838, #1e7e34);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-outline-success {
+            border-color: #28a745;
+            color: #28a745;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-success:hover {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border-color: transparent;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .bg-success.bg-opacity-10 {
+            background-color: rgba(40, 167, 69, 0.1) !important;
+        }
+        
+        .bg-success.bg-opacity-25 {
+            background-color: rgba(40, 167, 69, 0.25) !important;
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.15) !important;
+        }
+        
+        .table th {
+            font-weight: 600;
+            color: #28a745;
+        }
+        
+        .badge.bg-success {
+            background: linear-gradient(45deg, #28a745, #20c997) !important;
+        }
+        
+        .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        
+        hr.border-success {
+            opacity: 0.2;
+        }
+        
+        /* Animation pour les alertes */
+        .alert {
+            animation: slideInDown 0.3s ease;
+        }
+        
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Hover sur les lignes du tableau */
+        .table-hover tbody tr:hover {
+            background-color: rgba(40, 167, 69, 0.05);
+            transition: background-color 0.3s ease;
+        }
+        
+        /* Badge heure */
+        .badge.bg-success.bg-opacity-25 {
+            background-color: rgba(40, 167, 69, 0.25) !important;
+            font-weight: 500;
+        }
+        
+        /* Modal */
+        .modal-content {
+            border: none;
+            border-top: 4px solid #28a745;
+        }
+        
+        .modal-header.bg-danger {
+            background: linear-gradient(45deg, #dc3545, #c82333) !important;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card-header .d-flex {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .btn-group {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }} 
+    <script>
+        (function () {
+            'use strict'
+            
+            const forms = document.querySelectorAll('.needs-validation')
+            
+            Array.from(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+        
+        {# Scripts spécifiques au formulaire #}
+        {% if action == 'new' or action == 'edit' %}
+            document.addEventListener('DOMContentLoaded', function() {
+                const heureDebut = document.querySelector('#{{ form.heureDebut.vars.id }}');
+                const heureFin = document.querySelector('#{{ form.heureFin.vars.id }}');
+                
+                if (heureDebut && heureFin) {
+                    function validateHours() {
+                        if (heureDebut.value && heureFin.value) {
+                            const debut = heureDebut.value;
+                            const fin = heureFin.value;
+                            
+                            if (debut >= fin) {
+                                heureFin.setCustomValidity('L\'heure de fin doit être après l\'heure de début');
+                                heureFin.classList.add('is-invalid');
+                            } else {
+                                heureFin.setCustomValidity('');
+                                heureFin.classList.remove('is-invalid');
+                            }
+                        }
+                    }
+                    
+                    heureDebut.addEventListener('change', validateHours);
+                    heureFin.addEventListener('change', validateHours);
+                }
+            });
+        {% endif %}
+    </script>
+{% endblock %}

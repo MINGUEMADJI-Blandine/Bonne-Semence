@@ -1,0 +1,805 @@
+{# templates/pasteur/equipedirigeante.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipe Dirigeante - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <!-- En-tête avec statistiques -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white shadow-lg">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h2 mb-2">
+                            <i class="fas fa-users me-2"></i>Équipe Dirigeante
+                        </h1>
+                        <p class="mb-0 opacity-8">Organisation et direction de l'église</p>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="text-end me-3">
+                            <span class="h3 mb-0 fw-bold">{{ equipes|length }}</span>
+                            <small class="d-block">Membres</small>
+                        </div>
+                        <button type="button" class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#newModal">
+                            <i class="fas fa-plus-circle me-2"></i>Nouveau Membre
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Flash -->
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <!-- TITRE ORGANISATION PAR MINISTÈRE -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-layer-group me-2 text-primary"></i>Organisation de l'équipe par ministère
+                </h4>
+                <div class="ms-3 flex-grow-1">
+                    <hr class="border-primary opacity-25">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARTES DES MINISTÈRES (FONCTIONNELLES) -->
+    <div class="row g-3 mb-5">
+        <!-- Définir les catégories de rôles -->
+        {% set category_config = {
+            'pastorale': {
+                'label': 'Équipe Pastorale',
+                'color': 'primary',
+                'icon': 'fa-solid fa-cross',
+                'roles': ['Pasteur', 'Pasteur Adjoint']
+            },
+            'anciens': {
+                'label': 'Conseil des Anciens',
+                'color': 'success',
+                'icon': 'fa-solid fa-crown',
+                'roles': ['Ancien', 'Conseiller']
+            },
+            'diacres': {
+                'label': 'Diacres',
+                'color': 'info',
+                'icon': 'fa-solid fa-hand-holding-heart',
+                'roles': ['Diacre']
+            },
+            'diaconesses': {
+                'label': 'Diaconesses',
+                'color': 'warning',
+                'icon': 'fa-solid fa-hand-holding-heart',
+                'roles': ['Diaconesse']
+            },
+            'responsables': {
+                'label': 'Responsables',
+                'color': 'secondary',
+                'icon': 'fa-solid fa-users',
+                'roles': ['Responsable Jeunesse', 'Responsable Enfants', 'Responsable des Femmes', 'Responsable des Hommes', 'Responsable Musique', 'Responsable Accueil']
+            },
+            'administration': {
+                'label': 'Administration',
+                'color': 'dark',
+                'icon': 'fa-solid fa-building',
+                'roles': ['Secrétaire', 'Trésorier']
+            }
+        } %}
+        
+        {% for key, category in category_config %}
+            {# Compter les membres pour cette catégorie #}
+            {% set count = 0 %}
+            {% for membre in equipes %}
+                {% if membre.role in category.roles %}
+                    {% set count = count + 1 %}
+                {% endif %}
+            {% endfor %}
+            
+            <div class="col-md-4 col-lg-2">
+                <a href="?ministere={{ key }}" class="text-decoration-none {% if app.request.query.get('ministere') == key %}filter-active{% endif %}">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow-lg transition-all {% if app.request.query.get('ministere') == key %}border-{{ category.color }} border-2{% endif %}">
+                        <div class="card-body text-center p-3">
+                            <div class="d-inline-block p-3 rounded-circle bg-{{ category.color }} bg-opacity-10 mb-2">
+                                <i class="{{ category.icon }} fa-xl text-{{ category.color }}"></i>
+                            </div>
+                            <h3 class="h4 mb-1 fw-bold">{{ count }}</h3>
+                            <small class="text-muted">{{ category.label }}</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- FILTRE ACTIF -->
+    {% set currentMinistere = app.request.query.get('ministere') %}
+    {% if currentMinistere and category_config[currentMinistere] is defined %}
+        {% set currentCategory = category_config[currentMinistere] %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-{{ currentCategory.color }} d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="{{ currentCategory.icon }} me-2"></i>
+                        <strong>Filtre actif :</strong> {{ currentCategory.label }}
+                    </div>
+                    <a href="?ministere=" class="btn btn-sm btn-outline-{{ currentCategory.color }}">
+                        <i class="fas fa-times me-1"></i>Réinitialiser
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    
+    <!-- SÉPARATEUR -->
+    <div class="row my-5">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <hr class="flex-grow-1">
+                <span class="mx-3 text-muted">
+                LISTE GÉNÉRALE COMPLÈTE
+                </span>
+                <hr class="flex-grow-1">
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: LISTE GÉNÉRALE COMPLÈTE (DYNAMIQUE) -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                   
+                    <!-- Filtres avancés -->
+                    <div class="collapse mt-3" id="filterCollapse">
+                        <div class="card card-body bg-light">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Filtrer par rôle</label>
+                                    <select class="form-select form-select-sm" id="roleFilter">
+                                        <option value="">Tous les rôles</option>
+                                        {% for role in ['Pasteur', 'Pasteur Adjoint', 'Ancien', 'Conseiller', 'Diacre', 'Diaconesse', 'Responsable Jeunesse', 'Responsable Enfants', 'Responsable des Femmes', 'Responsable des Hommes', 'Responsable Musique', 'Responsable Accueil', 'Secrétaire', 'Trésorier'] %}
+                                            <option value="{{ role }}">{{ role }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Filtrer par catégorie</label>
+                                    <select class="form-select form-select-sm" id="categoryFilter">
+                                        <option value="">Toutes les catégories</option>
+                                        <option value="pastorale">Équipe Pastorale</option>
+                                        <option value="anciens">Conseil des Anciens</option>
+                                        <option value="diacres">Diacres</option>
+                                        <option value="diaconesses">Diaconesses</option>
+                                        <option value="responsables">Responsables</option>
+                                        <option value="administration">Administration</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button class="btn btn-sm btn-primary w-100" onclick="applyFilters()">
+                                        <i class="fas fa-search me-2"></i>Appliquer
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary w-100 ms-2" onclick="resetFilters()">
+                                        <i class="fas fa-undo me-2"></i>Réinitialiser
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0" id="equipeTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="px-3 py-3">#</th>
+                                    <th class="px-3 py-3">Nom complet</th>
+                                    <th class="px-3 py-3">Rôle</th>
+                                    <th class="px-3 py-3">Catégorie</th>
+                                    <th class="px-3 py-3">Téléphone</th>
+                                    <th class="px-3 py-3">Description</th>
+                                    <th class="px-3 py-3">Date d'ajout</th>
+                                    <th class="px-3 py-3 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for membre in equipes %}
+                                    {# Déterminer la couleur et catégorie pour ce membre #}
+                                    {% set membreCategory = 'autre' %}
+                                    {% set membreColor = 'secondary' %}
+                                    {% for catKey, catConfig in category_config %}
+                                        {% if membre.role in catConfig.roles %}
+                                            {% set membreCategory = catKey %}
+                                            {% set membreColor = catConfig.color %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    <tr class="align-middle">
+                                        <td class="px-3 fw-bold">{{ loop.index }}</td>
+                                        <td class="px-3">
+                                            <div class="d-flex align-items-center">
+                                                {% if membre.photo %}
+                                                    <img src="{{ asset('uploads/equipe/' ~ membre.photo) }}" 
+                                                         class="rounded-circle me-2" 
+                                                         style="width: 32px; height: 32px; object-fit: cover;"
+                                                         alt="{{ membre.nomComplet }}">
+                                                {% else %}
+                                                    <div class="rounded-circle bg-{{ membreColor }} bg-opacity-10 d-flex align-items-center justify-content-center me-2"
+                                                         style="width: 32px; height: 32px;">
+                                                        <i class="fas fa-user fa-sm text-{{ membreColor }}"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <span class="fw-semibold">{{ membre.nomComplet }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-3">
+                                            <span class="badge bg-{{ membreColor }}">{{ membre.role }}</span>
+                                        </td>
+                                        <td class="px-3">
+                                            <span class="badge bg-{{ membreColor }} bg-opacity-25 text-dark">
+                                                {{ category_config[membreCategory].label ?? 'Autre' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-3">
+                                            {% if membre.telephone %}
+                                                <a href="tel:{{ membre.telephone }}" class="text-decoration-none">
+                                                    <i class="fas fa-phone me-1 text-{{ membreColor }}"></i>
+                                                    {{ membre.telephone|number_format(0, '', ' ') }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-3">
+                                            <span class="small">{{ membre.description|slice(0, 40) ~ (membre.description|length > 40 ? '...' : '') }}</span>
+                                        </td>
+                                        <td class="px-3 small">
+                                            <i class="far fa-calendar me-1 text-muted"></i>
+                                            {{ membre.createdAt|date('d/m/Y') }}
+                                        </td>
+                                        <td class="px-3 text-end">
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-info" title="Voir" 
+                                                        data-bs-toggle="modal" data-bs-target="#showModal{{ membre.id }}">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-warning" title="Modifier" 
+                                                        data-bs-toggle="modal" data-bs-target="#editModal{{ membre.id }}">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger" title="Supprimer" 
+                                                        data-bs-toggle="modal" data-bs-target="#deleteModal{{ membre.id }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if equipes is empty %}
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-users-slash fa-4x text-muted mb-3"></i>
+                        <h5>Aucun membre dans l'équipe dirigeante</h5>
+                        <p class="text-muted">Commencez par ajouter votre premier membre</p>
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newModal">
+                            <i class="fas fa-plus-circle me-2"></i>Ajouter un membre
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOUS LES MODALS -->
+{% for membre in equipes %}
+    {# Déterminer la couleur pour ce membre #}
+    {% set membreColor = 'secondary' %}
+    {% for catKey, catConfig in category_config %}
+        {% if membre.role in catConfig.roles %}
+            {% set membreColor = catConfig.color %}
+        {% endif %}
+    {% endfor %}
+    
+    <!-- Modal Voir {{ membre.id }} -->
+    <div class="modal fade" id="showModal{{ membre.id }}" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-{{ membreColor }} text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-circle me-2"></i>{{ membre.nomComplet }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center border-end">
+                            {% if membre.photo %}
+                                <img src="{{ asset('uploads/equipe/' ~ membre.photo) }}" 
+                                     class="img-fluid rounded-circle border border-3 border-{{ membreColor }} mb-3"
+                                     style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-{{ membreColor }} bg-gradient d-inline-flex align-items-center justify-content-center mb-3"
+                                     style="width: 150px; height: 150px;">
+                                    <i class="fas fa-user fa-4x text-white"></i>
+                                </div>
+                            {% endif %}
+                            <h6>{{ membre.role }}</h6>
+                        </div>
+                        <div class="col-md-8">
+                            <h6 class="fw-bold mb-3">Informations détaillées</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th style="width: 120px;"><i class="fas fa-tag me-2 text-{{ membreColor }}"></i>Rôle:</th>
+                                    <td>{{ membre.role }}</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fas fa-phone me-2 text-{{ membreColor }}"></i>Téléphone:</th>
+                                    <td>
+                                        {% if membre.telephone %}
+                                            <a href="tel:{{ membre.telephone }}">{{ membre.telephone|number_format(0, '', ' ') }}</a>
+                                        {% else %}
+                                            <span class="text-muted">Non renseigné</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fas fa-align-left me-2 text-{{ membreColor }}"></i>Description:</th>
+                                    <td>{{ membre.description ?: 'Aucune description' }}</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fas fa-calendar-plus me-2 text-{{ membreColor }}"></i>Membre depuis:</th>
+                                    <td>{{ membre.createdAt|date('d/m/Y à H:i') }}</td>
+                                </tr>
+                                {% if membre.updatedAt %}
+                                <tr>
+                                    <th><i class="fas fa-calendar-check me-2 text-{{ membreColor }}"></i>Dernière modif:</th>
+                                    <td>{{ membre.updatedAt|date('d/m/Y à H:i') }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ membre.id }}">
+                        <i class="fas fa-edit me-2"></i>Modifier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Modifier {{ membre.id }} -->
+    <div class="modal fade" id="editModal{{ membre.id }}" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Modifier {{ membre.nomComplet }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="{{ path('pasteur_equipe_edit', {'id': membre.id}) }}">
+                    <div class="modal-body">
+                        <input type="hidden" name="_token" value="{{ csrf_token('edit' ~ membre.id) }}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nom complet <span class="text-danger">*</span></label>
+                            <input type="text" name="nom" class="form-control" value="{{ membre.nomComplet }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Rôle <span class="text-danger">*</span></label>
+                            <select name="role" class="form-select" required>
+                                <option value="">Sélectionner un rôle</option>
+                                <optgroup label="Équipe Pastorale">
+                                    <option value="Pasteur" {% if membre.role == 'Pasteur' %}selected{% endif %}>Pasteur</option>
+                                    <option value="Pasteur Adjoint" {% if membre.role == 'Pasteur Adjoint' %}selected{% endif %}>Pasteur Adjoint</option>
+                                </optgroup>
+                                <optgroup label="Conseil des Anciens">
+                                    <option value="Ancien" {% if membre.role == 'Ancien' %}selected{% endif %}>Ancien</option>
+                                    <option value="Conseiller" {% if membre.role == 'Conseiller' %}selected{% endif %}>Conseiller</option>
+                                </optgroup>
+                                <optgroup label="Diaconat">
+                                    <option value="Diacre" {% if membre.role == 'Diacre' %}selected{% endif %}>Diacre</option>
+                                    <option value="Diaconesse" {% if membre.role == 'Diaconesse' %}selected{% endif %}>Diaconesse</option>
+                                </optgroup>
+                                <optgroup label="Responsabilités">
+                                    <option value="Responsable Jeunesse" {% if membre.role == 'Responsable Jeunesse' %}selected{% endif %}>Responsables de la Jeunesse</option>
+                                    <option value="Responsable Enfants" {% if membre.role == 'Responsable Enfants' %}selected{% endif %}>Responsable de l'Ecole du Dimanche</option>
+                                    <option value="Responsable des Femmes" {% if membre.role == 'Responsable des Femmes' %}selected{% endif %}>Responsable des Femmes de Charité</option>
+                                   
+                                </optgroup>
+                                <optgroup label="Administration">
+                                    <option value="Secrétaire" {% if membre.role == 'Secrétaire' %}selected{% endif %}>Secrétaire</option>
+                                    <option value="Trésorier" {% if membre.role == 'Trésorier' %}selected{% endif %}>Trésorier</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Téléphone</label>
+                            <input type="text" name="telephone" class="form-control phone-input" value="{{ membre.telephone }}">
+                            <small class="text-muted">Format: XX XX XX XX</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description / Ministère</label>
+                            <textarea name="description" class="form-control" rows="4">{{ membre.description }}</textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-2"></i>Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Supprimer {{ membre.id }} -->
+    <div class="modal fade" id="deleteModal{{ membre.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <i class="fas fa-trash-alt fa-4x text-danger mb-3"></i>
+                    <p class="h5">Êtes-vous sûr de vouloir supprimer</p>
+                    <p class="fw-bold fs-5">{{ membre.nomComplet }} ?</p>
+                    <p class="text-muted small">Cette action est irréversible.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" action="{{ path('pasteur_equipe_delete', {'id': membre.id}) }}" style="display: inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ membre.id) }}">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+<!-- Modal Ajouter (global) -->
+<div class="modal fade" id="newModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus-circle me-2"></i>Nouveau Membre de l'Équipe
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{{ path('pasteur_equipe_new') }}">
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('equipe_new') }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nom complet <span class="text-danger">*</span></label>
+                        <input type="text" name="nom" class="form-control" required placeholder="Ex: Pasteur Alain">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Rôle <span class="text-danger">*</span></label>
+                        <select name="role" class="form-select" required id="newRoleSelect">
+                            <option value="">Sélectionner un rôle</option>
+                            <optgroup label="Équipe Pastorale">
+                                <option value="Pasteur">Pasteur</option>
+                                <option value="Pasteur Adjoint">Pasteur Adjoint</option>
+                            </optgroup>
+                            <optgroup label="Conseil des Anciens">
+                                <option value="Ancien">Ancien</option>
+                                <option value="Conseiller">Conseiller</option>
+                            </optgroup>
+                            <optgroup label="Diaconat">
+                                <option value="Diacre">Diacre</option>
+                                <option value="Diaconesse">Diaconesse</option>
+                            </optgroup>
+                            <optgroup label="Responsabilités">
+                                <option value="Responsable Jeunesse">Responsable de la Jeunesse</option>
+                                <option value="Responsable Enfants">Responsable de l'Ecole du Dimanche</option>
+                                <option value="Responsable des Femmes">Responsable des Femmes de Charité</option>
+                                <option value="Responsable Musique">Responsable du COCACT</option>
+                            </optgroup>
+                            <optgroup label="Administration">
+                                <option value="Secrétaire">Secrétaire</option>
+                                <option value="Trésorier">Trésorier</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Téléphone</label>
+                        <input type="text" name="telephone" class="form-control phone-input" placeholder="Ex: 90 12 34 56">
+                        
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description / Ministère</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="Décrivez son rôle, ses responsabilités..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Ajouter le membre
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Formatage des numéros de téléphone
+    const phoneInputs = document.querySelectorAll('.phone-input');
+    phoneInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                // Format: XX XX XX XX
+                const parts = [];
+                for (let i = 0; i < value.length; i += 2) {
+                    parts.push(value.substr(i, 2));
+                }
+                e.target.value = parts.join(' ');
+            }
+        });
+    });
+
+    // Recherche dans le tableau
+    const searchInput = document.getElementById('tableSearch');
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            const table = document.getElementById('equipeTable');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            
+            Array.from(rows).forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    }
+
+    // Nettoyage des modals à la fermeture
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.addEventListener('hidden.bs.modal', function() {
+            const forms = this.querySelectorAll('form');
+            forms.forEach(form => {
+                form.classList.remove('was-validated');
+            });
+        });
+    });
+
+    // Validation des formulaires
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    });
+});
+
+// Fonctions de filtrage
+function applyFilters() {
+    const roleFilter = document.getElementById('roleFilter').value;
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const table = document.getElementById('equipeTable');
+    const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+    
+    Array.from(rows).forEach(row => {
+        let show = true;
+        
+        if (roleFilter) {
+            const roleCell = row.cells[2]?.textContent.trim() || '';
+            if (!roleCell.includes(roleFilter)) show = false;
+        }
+        
+        if (categoryFilter && show) {
+            const categoryCell = row.cells[3]?.textContent.trim() || '';
+            // Vérifier si la catégorie correspond
+            if (categoryFilter === 'pastorale' && !categoryCell.includes('Pastorale')) show = false;
+            else if (categoryFilter === 'anciens' && !categoryCell.includes('Anciens')) show = false;
+            else if (categoryFilter === 'diacres' && !categoryCell.includes('Diacres')) show = false;
+            else if (categoryFilter === 'diaconesses' && !categoryCell.includes('Diaconesses')) show = false;
+            else if (categoryFilter === 'responsables' && !categoryCell.includes('Responsables')) show = false;
+            else if (categoryFilter === 'administration' && !categoryCell.includes('Administration')) show = false;
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+function resetFilters() {
+    document.getElementById('roleFilter').value = '';
+    document.getElementById('categoryFilter').value = '';
+    
+    const table = document.getElementById('equipeTable');
+    const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+    Array.from(rows).forEach(row => {
+        row.style.display = '';
+    });
+}
+
+// Export CSV
+function exportTableToCSV() {
+    const table = document.getElementById('equipeTable');
+    const rows = table.querySelectorAll('tr');
+    const csv = [];
+    
+    rows.forEach(row => {
+        const cols = row.querySelectorAll('td, th');
+        const rowData = [];
+        cols.forEach(col => {
+            // Enlever les boutons d'action de l'export
+            if (!col.querySelector('.btn-group')) {
+                rowData.push('"' + (col.textContent || '').trim().replace(/"/g, '""') + '"');
+            }
+        });
+        if (rowData.length > 0) {
+            csv.push(rowData.join(','));
+        }
+    });
+    
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'equipe_dirigeante.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.hover-shadow-lg:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15)!important;
+    transition: all 0.3s ease;
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.border-dashed {
+    border: 2px dashed #dee2e6 !important;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(45deg, #2ec255, #97ddc5);
+}
+
+.filter-active .card {
+    border: 2px solid currentColor;
+    transform: scale(1.02);
+}
+
+.bg-opacity-10 {
+    --bs-bg-opacity: 0.1;
+}
+
+.bg-opacity-25 {
+    --bs-bg-opacity: 0.25;
+}
+
+/* Animation des cartes */
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover .btn-group {
+    opacity: 1;
+}
+
+.btn-group {
+    transition: opacity 0.3s ease;
+}
+
+/* Style pour les tableaux */
+.table th {
+    font-weight: 600;
+    color: #495057;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Scrollbar personnalisée */
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Badges */
+.badge {
+    padding: 0.5em 0.85em;
+    font-weight: 500;
+}
+
+/* Modal animations */
+.modal.fade .modal-dialog {
+    transition: transform 0.3s ease-out;
+    transform: scale(0.95);
+}
+
+.modal.show .modal-dialog {
+    transform: scale(1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .card-header .d-flex {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .btn-group {
+        flex-wrap: wrap;
+    }
+    
+    .table td .btn-group {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

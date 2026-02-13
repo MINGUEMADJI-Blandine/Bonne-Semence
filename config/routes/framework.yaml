@@ -1,0 +1,8 @@
+when@dev:
+    _errors:
+<<<<<<< HEAD
+        resource: '@FrameworkBundle/Resources/config/routing/errors.php'
+=======
+        resource: '@FrameworkBundle/Resources/config/routing/errors.xml'
+>>>>>>> f8813faca258c4d63d3cad9ce5ccb0edda2d55e3
+        prefix: /_error

@@ -1,0 +1,16 @@
+when@dev:
+    web_profiler_wdt:
+<<<<<<< HEAD
+        resource: '@WebProfilerBundle/Resources/config/routing/wdt.php'
+        prefix: /_wdt
+
+    web_profiler_profiler:
+        resource: '@WebProfilerBundle/Resources/config/routing/profiler.php'
+=======
+        resource: '@WebProfilerBundle/Resources/config/routing/wdt.xml'
+        prefix: /_wdt
+
+    web_profiler_profiler:
+        resource: '@WebProfilerBundle/Resources/config/routing/profiler.xml'
+>>>>>>> f8813faca258c4d63d3cad9ce5ccb0edda2d55e3
+        prefix: /_profiler

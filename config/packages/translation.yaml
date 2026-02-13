@@ -1,0 +1,10 @@
+framework:
+    default_locale: en
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+<<<<<<< HEAD
+=======
+        fallbacks:
+            - en
+>>>>>>> f8813faca258c4d63d3cad9ce5ccb0edda2d55e3
+        providers:

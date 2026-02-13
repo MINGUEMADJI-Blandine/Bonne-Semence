@@ -1,0 +1,583 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ path('pasteur_dashboard') }}">
+            <i class="fas fa-church"></i> Assemblée Chrétienne La Bonne Semence
+        </a>
+        
+        {# Barre de recherche globale #}
+        <div class="navbar-search mx-auto d-none d-lg-block">
+            <form action="{{ path('search_global') }}" method="GET" class="search-form">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control border-start-0 ps-0" 
+                           id="globalSearchInput" 
+                           name="q"
+                           placeholder="Rechercher membres, équipedirigeante, activité..."
+                           autocomplete="off">
+                    <button class="btn btn-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                {# Dropdown de suggestions (optionnel) #}
+                <div id="searchSuggestions" class="search-suggestions" style="display: none;">
+                    <div class="suggestions-header">
+                        <small class="text-muted">Suggestions</small>
+                    </div>
+                    <div id="suggestionsContent"></div>
+                </div>
+            </form>
+        </div>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            {# Recherche mobile #}
+            <form action="{{ path('search_global') }}" method="GET" class="d-lg-none mb-3 mt-2">
+                <div class="input-group">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           name="q"
+                           placeholder="Rechercher..."
+                           autocomplete="off">
+                    <button class="btn btn-light" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <ul class="navbar-nav ms-auto">
+                {# Notifications #}
+                <li class="nav-item dropdown me-3">
+                    <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell-fill"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            3
+                            <span class="visually-hidden">notifications non lues</span>
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end notifications-dropdown">
+                        <li class="dropdown-header">
+                            <strong>Notifications</strong>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item notification-item" href="#">
+                                <div class="d-flex">
+                                    <div class="notification-icon bg-primary">
+                                        <i class="bi bi-person-plus"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">Nouveau membre</div>
+                                        <div class="notification-text">Jean Dupont a rejoint l'église</div>
+                                        <div class="notification-time">Il y a 5 min</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                       
+                        <li>
+                            <a class="dropdown-item notification-item" href="#">
+                                <div class="d-flex">
+                                    <div class="notification-icon bg-warning">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">Événement à venir</div>
+                                        <div class="notification-text">Culte spécial demain à 10h</div>
+                                        <div class="notification-time">Il y a 2 heures</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-center text-primary" href="#">
+                                <small>Voir toutes les notifications</small>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                {# Menu utilisateur #}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar me-2">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <span class="d-none d-lg-inline">Pasteur</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                        <li class="dropdown-header">
+                            <div class="text-center">
+                                <div class="user-avatar-large mx-auto mb-2">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <strong>Pasteur Principal</strong>
+                                <div class="small text-muted">pasteur@eglise.com</div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-person"></i> Mon Profil
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-gear"></i> Paramètres
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-question-circle"></i> Aide
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="#">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+    /* Navbar personnalisée */
+    .navbar-custom {
+        background: linear-gradient(135deg, #118b08 0%, #077428 100%);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        padding: 0.75rem 0;
+    }
+    
+    .navbar-custom .navbar-brand {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: #fff;
+        transition: all 0.3s;
+    }
+    
+    .navbar-custom .navbar-brand:hover {
+        color: #fff;
+        transform: translateX(5px);
+    }
+    
+    .navbar-custom .nav-link {
+        color: rgba(255,255,255,0.9);
+        transition: all 0.3s;
+        padding: 0.5rem 1rem;
+    }
+    
+    .navbar-custom .nav-link:hover {
+        color: #fff;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 8px;
+    }
+
+    /* Barre de recherche globale */
+    .navbar-search {
+        flex: 0 0 400px;
+        max-width: 400px;
+        position: relative;
+    }
+
+    .navbar-search .input-group {
+        background: white;
+        border-radius: 25px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .navbar-search .input-group-text {
+        border: none;
+        padding: 0.5rem 0.75rem;
+        color: #6c757d;
+    }
+
+    .navbar-search .form-control {
+        border: none;
+        padding: 0.5rem 0;
+        font-size: 0.95rem;
+    }
+
+    .navbar-search .form-control:focus {
+        box-shadow: none;
+        outline: none;
+    }
+
+    .navbar-search .btn {
+        border: none;
+        border-left: 1px solid #e9ecef;
+        border-radius: 0;
+        padding: 0.5rem 1rem;
+        color: #6c757d;
+        background: white;
+    }
+
+    .navbar-search .btn:hover {
+        background: #f8f9fa;
+        color: #495057;
+    }
+
+    /* Suggestions de recherche */
+    .search-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        margin-top: 0.5rem;
+        z-index: 1000;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .suggestions-header {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .suggestion-item {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .suggestion-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .suggestion-item:last-child {
+        border-bottom: none;
+    }
+
+    .suggestion-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+
+    .suggestion-content {
+        flex: 1;
+    }
+
+    .suggestion-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #212529;
+        margin-bottom: 0.125rem;
+    }
+
+    .suggestion-subtitle {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    /* Avatar utilisateur */
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.875rem;
+    }
+
+    .user-avatar-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #65ebf2 0%, #4ba29c 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    /* Dropdown menus */
+    .dropdown-menu {
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border-radius: 8px;
+        padding: 0.5rem 0;
+        min-width: 280px;
+    }
+
+    .dropdown-header {
+        padding: 1rem 1rem 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .dropdown-item {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+    }
+
+    .dropdown-item i {
+        width: 24px;
+        margin-right: 0.75rem;
+        font-size: 1rem;
+    }
+
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+        padding-left: 1.25rem;
+    }
+
+    .dropdown-divider {
+        margin: 0.5rem 0;
+    }
+
+    /* Notifications dropdown */
+    .notifications-dropdown {
+        min-width: 350px;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .notification-item {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #f8f9fa;
+        display: block;
+    }
+
+    .notification-item:hover {
+        background-color: #f8f9fa;
+        padding-left: 1rem;
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.1rem;
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #212529;
+        margin-bottom: 0.25rem;
+    }
+
+    .notification-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .notification-time {
+        font-size: 0.75rem;
+        color: #adb5bd;
+    }
+
+    /* Badge notifications */
+    .nav-link .badge {
+        font-size: 0.65rem;
+        padding: 0.25em 0.5em;
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+        .navbar-search {
+            flex: 1;
+            max-width: 100%;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-size: 1rem;
+        }
+
+        .dropdown-menu {
+            min-width: 250px;
+        }
+
+        .notifications-dropdown {
+            min-width: 300px;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .navbar-custom .navbar-brand {
+            font-size: 0.9rem;
+        }
+
+        .dropdown-menu {
+            min-width: 100%;
+        }
+    }
+
+    /* Scrollbar pour les dropdowns */
+    .notifications-dropdown::-webkit-scrollbar,
+    .search-suggestions::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .notifications-dropdown::-webkit-scrollbar-track,
+    .search-suggestions::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .notifications-dropdown::-webkit-scrollbar-thumb,
+    .search-suggestions::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+    }
+
+    .notifications-dropdown::-webkit-scrollbar-thumb:hover,
+    .search-suggestions::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    /* Animation du dropdown */
+    .dropdown-menu {
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Recherche globale avec suggestions
+        const searchInput = document.getElementById('globalSearchInput');
+        const searchSuggestions = document.getElementById('searchSuggestions');
+        const suggestionsContent = document.getElementById('suggestionsContent');
+        
+        if (searchInput) {
+            // Afficher les suggestions lors de la saisie
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.trim();
+                
+                if (query.length >= 2) {
+                    // Simuler une recherche (à remplacer par un appel AJAX vers votre backend)
+                    showSearchSuggestions(query);
+                } else {
+                    searchSuggestions.style.display = 'none';
+                }
+            });
+
+            // Masquer les suggestions lors du clic à l'extérieur
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+                    searchSuggestions.style.display = 'none';
+                }
+            });
+
+            // Afficher les suggestions lors du focus
+            searchInput.addEventListener('focus', function() {
+                if (searchInput.value.trim().length >= 2) {
+                    searchSuggestions.style.display = 'block';
+                }
+            });
+        }
+
+        function showSearchSuggestions(query) {
+            // Appel AJAX vers l'API de suggestions
+            fetch(`/pasteur/api/search/suggestions?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(suggestions => {
+                    if (suggestions.length > 0) {
+                        suggestionsContent.innerHTML = suggestions.map(s => `
+                            <a href="${s.url}" class="suggestion-item text-decoration-none">
+                                <div class="suggestion-icon">
+                                    <i class="${s.icon}"></i>
+                                </div>
+                                <div class="suggestion-content">
+                                    <div class="suggestion-title">${s.title}</div>
+                                    <div class="suggestion-subtitle">${s.subtitle}</div>
+                                </div>
+                            </a>
+                        `).join('');
+                        searchSuggestions.style.display = 'block';
+                    } else {
+                        suggestionsContent.innerHTML = `
+                            <div class="suggestion-item">
+                                <div class="suggestion-content text-center text-muted">
+                                    <small>Aucun résultat trouvé</small>
+                                </div>
+                            </div>
+                        `;
+                        searchSuggestions.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la recherche:', error);
+                    suggestionsContent.innerHTML = `
+                        <div class="suggestion-item">
+                            <div class="suggestion-content text-center text-muted">
+                                <small>Erreur lors de la recherche</small>
+                            </div>
+                        </div>
+                    `;
+                    searchSuggestions.style.display = 'block';
+                });
+        }
+
+        // Marquer les notifications comme lues
+        const notificationItems = document.querySelectorAll('.notification-item');
+        notificationItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // Logique pour marquer comme lu
+                console.log('Notification cliquée');
+            });
+        });
+    });
+</script>

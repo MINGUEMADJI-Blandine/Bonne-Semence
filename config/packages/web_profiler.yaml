@@ -1,0 +1,30 @@
+when@dev:
+    web_profiler:
+        toolbar: true
+<<<<<<< HEAD
+
+    framework:
+        profiler:
+            collect_serializer_data: true
+
+when@test:
+    framework:
+        profiler:
+            collect: false
+            collect_serializer_data: true
+=======
+        intercept_redirects: false
+
+    framework:
+        profiler:
+            only_exceptions: false
+            collect_serializer_data: true
+
+when@test:
+    web_profiler:
+        toolbar: false
+        intercept_redirects: false
+
+    framework:
+        profiler: { collect: false }
+>>>>>>> f8813faca258c4d63d3cad9ce5ccb0edda2d55e3

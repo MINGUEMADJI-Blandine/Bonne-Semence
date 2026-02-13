@@ -1,0 +1,1002 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Membres{% endblock %}
+
+{% block body %}
+<div class="container-fluid px-4 py-4">
+    {# Affichage des messages flash #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# MODE: AFFICHAGE D'UN MEMBRE (show) - en modal #}
+    {% if app.request.attributes.get('_route') == 'pasteur_membre_show' and membre is defined %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var showModal = new bootstrap.Modal(document.getElementById('showMembreModal'));
+                showModal.show();
+                
+                document.getElementById('showMembreModal').addEventListener('hidden.bs.modal', function () {
+                    window.location.href = "{{ path('pasteur_membre_index') }}";
+                });
+            });
+        </script>
+
+        <!-- Modal Affichage Membre -->
+        <div class="modal fade" id="showMembreModal" tabindex="-1" aria-labelledby="showMembreModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold" id="showMembreModalLabel">
+                            <i class="bi bi-person-circle me-2"></i>Détails du Membre
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        {# Informations principales #}
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="member-avatar-large me-3">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1 fw-bold">{{ membre.nomComplet }}</h4>
+                                        <span class="badge badge-{{ membre.statut == 'actif' ? 'success' : 'secondary' }}">
+                                            {{ membre.statut|upper }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            {# Colonne 1 #}
+                            <div class="col-md-6">
+                                <div class="info-group mb-4">
+                                    <h6 class="text-uppercase text-muted mb-3 fw-bold">
+                                        <i class="bi bi-person-badge me-2"></i>Informations Personnelles
+                                    </h6>
+                                    <table class="table table-sm table-borderless">
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-muted" width="40%">Téléphone:</td>
+                                                <td class="fw-semibold">{{ membre.telephone }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Date de naissance:</td>
+                                                <td class="fw-semibold">{{ membre.dateNaissance ? membre.dateNaissance|date('d/m/Y') : '-' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Lieu de naissance:</td>
+                                                <td class="fw-semibold">{{ membre.lieuNaissance }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Date d'adhésion:</td>
+                                                <td class="fw-semibold">{{ membre.dateAdhesion ? membre.dateAdhesion|date('d/m/Y') : '-' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Fonction:</td>
+                                                <td class="fw-semibold">{{ membre.fonction }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="info-group mb-4">
+                                    <h6 class="text-uppercase text-muted mb-3 fw-bold">
+                                        <i class="bi bi-people me-2"></i>Informations Familiales
+                                    </h6>
+                                    <table class="table table-sm table-borderless">
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-muted" width="40%">Nom du père:</td>
+                                                <td class="fw-semibold">{{ membre.nomPere }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Nom de la mère:</td>
+                                                <td class="fw-semibold">{{ membre.nomMere }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            {# Colonne 2 #}
+                            <div class="col-md-6">
+                                <div class="info-group mb-4">
+                                    <h6 class="text-uppercase text-muted mb-3 fw-bold">
+                                        <i class="bi bi-bookmark-star me-2"></i>Informations Spirituelles
+                                    </h6>
+                                    <table class="table table-sm table-borderless">
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-muted" width="40%">Date de conversion:</td>
+                                                <td class="fw-semibold">{{ membre.dateConversion ? membre.dateConversion|date('d/m/Y') : '-' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Lieu de conversion:</td>
+                                                <td class="fw-semibold">{{ membre.lieuConversion }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Date de baptême:</td>
+                                                <td class="fw-semibold">{{ membre.dateBapteme ? membre.dateBapteme|date('d/m/Y') : '-' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Lieu de baptême:</td>
+                                                <td class="fw-semibold">{{ membre.lieuBapteme }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-1"></i>Fermer
+                        </button>
+                        <a href="{{ path('pasteur_membre_edit', {'id': membre.id}) }}" class="btn btn-primary">
+                            <i class="bi bi-pencil me-1"></i>Modifier
+                        </a>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
+                            <i class="bi bi-trash me-1"></i>Supprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de confirmation de suppression -->
+        <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="deleteConfirmModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmer la suppression
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <i class="bi bi-exclamation-circle text-danger" style="font-size: 3rem;"></i>
+                        <p class="mt-3 mb-2">Êtes-vous sûr de vouloir supprimer le membre</p>
+                        <p class="fw-bold fs-5">{{ membre.nomComplet }}</p>
+                        <div class="alert alert-danger mt-3">
+                            <i class="bi bi-info-circle me-1"></i>Cette action est irréversible.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <form method="post" action="{{ path('pasteur_membre_delete', {'id': membre.id}) }}" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ membre.id) }}">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Supprimer définitivement
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# MODE: NOUVEAU MEMBRE (new) - en modal #}
+    {% if app.request.attributes.get('_route') == 'pasteur_membre_new' and form is defined %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var newModal = new bootstrap.Modal(document.getElementById('newMembreModal'));
+                newModal.show();
+                
+                document.getElementById('newMembreModal').addEventListener('hidden.bs.modal', function () {
+                    window.location.href = "{{ path('pasteur_membre_index') }}";
+                });
+            });
+        </script>
+
+        <!-- Modal Nouveau Membre -->
+        <div class="modal fade" id="newMembreModal" tabindex="-1" aria-labelledby="newMembreModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold" id="newMembreModalLabel">
+                            <i class="fas fa-plus me-2"></i>Nouveau Membre
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    {{ form_start(form, {'attr': {'id': 'newMembreForm'}}) }}
+                    <div class="modal-body p-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-uppercase text-muted mb-3 fw-bold border-bottom pb-2">
+                                    <i class="bi bi-person-badge me-2"></i>Informations Personnelles
+                                </h6>
+                                <div class="mb-3">
+                                    {{ form_row(form.nomComplet, {'label': 'Nom complet', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.telephone, {'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateNaissance, {'label': 'Date de naissance', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.lieuNaissance, {'label': 'Lieu de naissance', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateAdhesion, {'label': 'Date d\'adhésion', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.statut, {'attr': {'class': 'form-select'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.fonction, {'attr': {'class': 'form-control'}}) }}
+                                </div>
+
+                                <h6 class="text-uppercase text-muted mb-3 fw-bold border-bottom pb-2 mt-4">
+                                    <i class="bi bi-people me-2"></i>Informations Familiales
+                                </h6>
+                                <div class="mb-3">
+                                    {{ form_row(form.nomPere, {'label': 'Nom du père', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.nomMere, {'label': 'Nom de la mère', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6 class="text-uppercase text-muted mb-3 fw-bold border-bottom pb-2">
+                                    <i class="bi bi-bookmark-star me-2"></i>Informations Spirituelles
+                                </h6>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateConversion, {'label': 'Date de conversion', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.lieuConversion, {'label': 'Lieu de conversion', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateBapteme, {'label': 'Date de baptême', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.lieuBapteme, {'label': 'Lieu de baptême', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                            </div>
+                        </div>
+                        {{ form_rest(form) }}
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-1"></i>Annuler
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-1"></i>Enregistrer
+                        </button>
+                    </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# MODE: ÉDITION D'UN MEMBRE (edit) - en modal #}
+    {% if app.request.attributes.get('_route') == 'pasteur_membre_edit' and form is defined %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var editModal = new bootstrap.Modal(document.getElementById('editMembreModal'));
+                editModal.show();
+                
+                document.getElementById('editMembreModal').addEventListener('hidden.bs.modal', function () {
+                    window.location.href = "{{ path('pasteur_membre_index') }}";
+                });
+            });
+        </script>
+
+        <!-- Modal Édition Membre -->
+        <div class="modal fade" id="editMembreModal" tabindex="-1" aria-labelledby="editMembreModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold" id="editMembreModalLabel">
+                            <i class="bi bi-pencil-square me-2"></i>Modifier le Membre
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    {{ form_start(form, {'attr': {'id': 'editMembreForm'}}) }}
+                    <div class="modal-body p-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-uppercase text-muted mb-3 fw-bold border-bottom pb-2">
+                                    <i class="bi bi-person-badge me-2"></i>Informations Personnelles
+                                </h6>
+                                <div class="mb-3">
+                                    {{ form_row(form.nomComplet, {'label': 'Nom complet', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.telephone, {'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateNaissance, {'label': 'Date de naissance', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.lieuNaissance, {'label': 'Lieu de naissance', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateAdhesion, {'label': 'Date d\'adhésion', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.statut, {'attr': {'class': 'form-select'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.fonction, {'attr': {'class': 'form-control'}}) }}
+                                </div>
+
+                                <h6 class="text-uppercase text-muted mb-3 fw-bold border-bottom pb-2 mt-4">
+                                    <i class="bi bi-people me-2"></i>Informations Familiales
+                                </h6>
+                                <div class="mb-3">
+                                    {{ form_row(form.nomPere, {'label': 'Nom du père', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.nomMere, {'label': 'Nom de la mère', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6 class="text-uppercase text-muted mb-3 fw-bold border-bottom pb-2">
+                                    <i class="bi bi-bookmark-star me-2"></i>Informations Spirituelles
+                                </h6>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateConversion, {'label': 'Date de conversion', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.lieuConversion, {'label': 'Lieu de conversion', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.dateBapteme, {'label': 'Date de baptême', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form_row(form.lieuBapteme, {'label': 'Lieu de baptême', 'attr': {'class': 'form-control'}}) }}
+                                </div>
+                            </div>
+                        </div>
+                        {{ form_rest(form) }}
+                    </div>
+                    <div class="modal-footer border-top d-flex justify-content-between">
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteConfirmModalEdit">
+                            <i class="bi bi-trash me-1"></i>Supprimer
+                        </button>
+                        <div>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="bi bi-x-circle me-1"></i>Annuler
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Mettre à jour
+                            </button>
+                        </div>
+                    </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de confirmation de suppression (edit) -->
+        <div class="modal fade" id="deleteConfirmModalEdit" tabindex="-1" aria-labelledby="deleteConfirmModalEditLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="deleteConfirmModalEditLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmer la suppression
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <i class="bi bi-exclamation-circle text-danger" style="font-size: 3rem;"></i>
+                        <p class="mt-3 mb-2">Êtes-vous sûr de vouloir supprimer ce membre ?</p>
+                        <div class="alert alert-danger mt-3">
+                            <i class="bi bi-info-circle me-1"></i>Cette action est irréversible.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <form method="post" action="{{ path('pasteur_membre_delete', {'id': membre.id}) }}" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ membre.id) }}">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Supprimer définitivement
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# MODE: LISTE DES MEMBRES (index) - toujours visible #}
+    
+    {# En-tête avec titre et bouton #}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 fw-bold">
+                <i class="bi bi-people-fill text-primary me-2"></i>Gestion des Membres
+            </h2>
+            <p class="text-muted mb-0 small">Gérez et consultez tous les membres de votre église</p>
+        </div>
+        <a href="{{ path('pasteur_membre_new') }}" class="btn btn-success">
+            <i class="fas fa-plus me-1"></i>Ajouter un membre
+        </a>
+    </div>
+
+    {# Filtres rapides #}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-3">
+                    <select class="form-select" id="statutFilter">
+                        <option value="">Tous les statuts</option>
+                        <option value="actif">Actifs</option>
+                        <option value="inactif">Inactifs</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="fonctionFilter">
+                        <option value="">Toutes les fonctions</option>
+                        {% if membres is defined %}
+                            {% set fonctions = [] %}
+                            {% for membre in membres %}
+                                {% if membre.fonction and membre.fonction not in fonctions %}
+                                    {% set fonctions = fonctions|merge([membre.fonction]) %}
+                                {% endif %}
+                            {% endfor %}
+                            {% for fonction in fonctions|sort %}
+                                <option value="{{ fonction }}">{{ fonction }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser
+                    </button>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-inline-flex gap-2">
+                        <button class="btn btn-outline-primary btn-sm" title="Exporter en Excel">
+                            <i class="bi bi-file-earmark-excel"></i> Excel
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" title="Exporter en PDF">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" title="Imprimer">
+                            <i class="bi bi-printer"></i> Imprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Tableau des membres #}
+    {% if membres is defined and membres|length > 0 %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-primary me-2">
+                            <span id="totalCount">{{ membres|length }}</span> membre(s)
+                        </span>
+                        <span class="badge bg-success me-2">
+                            {{ membres|filter(m => m.statut == 'actif')|length }} actif(s)
+                        </span>
+                        <span class="badge bg-secondary">
+                            {{ membres|filter(m => m.statut == 'inactif')|length }} inactif(s)
+                        </span>
+                    </div>
+                    <div class="text-muted small" id="resultInfo">
+                        Affichage de <span id="visibleCount">{{ membres|length }}</span> membre(s)
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="membresTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-3 py-3 text-uppercase small fw-bold" style="width: 5%;">
+                                    <input type="checkbox" id="selectAll" class="form-check-input">
+                                </th>
+                                <th class="px-3 py-3 text-uppercase small fw-bold" style="width: 25%;">
+                                    <i class="bi bi-person me-1"></i>Nom & Prenom
+                                </th>
+                                <th class="px-3 py-3 text-uppercase small fw-bold" style="width: 15%;">
+                                    <i class="bi bi-telephone me-1"></i>Téléphone
+                                </th>
+                                <th class="px-3 py-3 text-uppercase small fw-bold" style="width: 20%;">
+                                    <i class="bi bi-briefcase me-1"></i>Fonction
+                                </th>
+                                <th class="px-3 py-3 text-uppercase small fw-bold" style="width: 15%;">
+                                    <i class="bi bi-calendar-event me-1"></i>Adhésion
+                                </th>
+                                <th class="px-3 py-3 text-uppercase small fw-bold text-center" style="width: 10%;">
+                                    Statut
+                                </th>
+                                <th class="px-3 py-3 text-uppercase small fw-bold text-center" style="width: 10%;">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="membresTableBody">
+                            {% for membre in membres %}
+                                <tr class="membre-row" 
+                                    data-nom="{{ membre.nomComplet|lower }}" 
+                                    data-telephone="{{ membre.telephone|default('')|lower }}" 
+                                    data-fonction="{{ membre.fonction|default('')|lower }}" 
+                                    data-statut="{{ membre.statut }}">
+                                    <td class="px-3">
+                                        <input type="checkbox" class="form-check-input membre-checkbox">
+                                    </td>
+                                    <td class="px-3">
+                                        <div class="d-flex align-items-center">
+                                            <div>
+                                                <div class="fw-semibold text-dark">{{ membre.nomComplet }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 text-muted">
+                                        <i class="bi bi-telephone-fill text-primary me-1"></i>
+                                        {{ membre.telephone ?? '-' }}
+                                    </td>
+                                    <td class="px-3 text-muted">
+                                        {{ membre.fonction ?? '-' }}
+                                    </td>
+                                    <td class="px-3 text-muted">
+                                        {{ membre.dateAdhesion ? membre.dateAdhesion|date('d/m/Y') : '-' }}
+                                    </td>
+                                    <td class="px-3 text-center">
+                                        <span class="badge badge-{{ membre.statut == 'actif' ? 'success' : 'secondary' }}">
+                                            {{ membre.statut|upper }}
+                                        </span>
+                                    </td>
+                                    <td class="px-3 text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ path('pasteur_membre_show', {'id': membre.id}) }}" 
+                                               class="btn btn-outline-primary btn-sm" 
+                                               data-bs-toggle="tooltip" 
+                                               title="Voir les détails">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ path('pasteur_membre_edit', {'id': membre.id}) }}" 
+                                               class="btn btn-outline-warning btn-sm" 
+                                               data-bs-toggle="tooltip" 
+                                               title="Modifier">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" 
+                                                    class="btn btn-outline-danger btn-sm" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="Supprimer"
+                                                    onclick="confirmDelete('{{ membre.nomComplet }}', '{{ path('pasteur_membre_delete', {'id': membre.id}) }}', '{{ csrf_token('delete' ~ membre.id) }}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {# Message aucun résultat #}
+                <div id="noResults" class="text-center py-5" style="display: none;">
+                    <i class="fas fa-search text-muted" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3 text-muted">Aucun résultat trouvé</h5>
+                    <p class="text-muted small">Essayez de modifier vos critères de filtrage</p>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {# État vide #}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-people text-muted" style="font-size: 5rem;"></i>
+                <h4 class="mt-4 mb-2">Aucun membre enregistré</h4>
+                <p class="text-muted mb-4">Commencez par ajouter votre premier membre à l'église</p>
+                <a href="{{ path('pasteur_membre_new') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus"></i>Ajouter un membre
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal de confirmation de suppression globale -->
+<div class="modal fade" id="globalDeleteModal" tabindex="-1" aria-labelledby="globalDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="globalDeleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="bi bi-exclamation-circle text-danger" style="font-size: 3rem;"></i>
+                <p class="mt-3 mb-2">Êtes-vous sûr de vouloir supprimer le membre</p>
+                <p class="fw-bold fs-5" id="deleteMembreName"></p>
+                <div class="alert alert-danger mt-3">
+                    <i class="bi bi-info-circle me-1"></i>Cette action est irréversible.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form method="post" id="deleteForm" style="display: inline;">
+                    <input type="hidden" name="_token" id="deleteToken">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        /* Variables */
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --secondary-color: #6c757d;
+            --border-color: #dee2e6;
+            --hover-bg: #f8f9fa;
+        }
+
+        /* Corps général */
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Cards */
+        .card {
+            border-radius: 8px;
+        }
+
+        .card-header {
+            border-top-left-radius: 8px !important;
+            border-top-right-radius: 8px !important;
+        }
+
+        /* Badges personnalisés */
+        .badge-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+        }
+
+        .badge-secondary {
+            background-color: #e2e3e5;
+            color: #41464b;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+        }
+
+        /* Avatar */
+        .member-avatar-small {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .member-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Tableau */
+        .table {
+            font-size: 0.95rem;
+        }
+
+        .table thead th {
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+            color: #495057;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        /* Boutons */
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-group .btn {
+            border-radius: 0;
+        }
+
+        .btn-group .btn:first-child {
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+        }
+
+        .btn-group .btn:last-child {
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-outline-warning:hover {
+            background-color: var(--warning-color);
+            color: #212529;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        /* Formulaires */
+        .form-control, .form-select {
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.1);
+        }
+
+        /* Modaux */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .modal-body {
+            max-height: calc(100vh - 250px);
+            overflow-y: auto;
+        }
+
+        /* Groupes d'informations */
+        .info-group {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        /* Checkbox */
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Scrollbar personnalisée */
+        .modal-body::-webkit-scrollbar,
+        .table-responsive::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track,
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb,
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb:hover,
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .table {
+                font-size: 0.85rem;
+            }
+
+            .btn-group .btn {
+                padding: 0.25rem 0.5rem;
+            }
+
+            .member-avatar-small {
+                width: 30px;
+                height: 30px;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .membre-row {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Ombres */
+        .shadow-sm {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+        }
+
+        /* Alerte */
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Initialiser les tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+
+        // Fonction de filtrage
+        const statutFilter = document.getElementById('statutFilter');
+        const fonctionFilter = document.getElementById('fonctionFilter');
+
+        if (statutFilter) {
+            statutFilter.addEventListener('change', filterMembres);
+        }
+
+        if (fonctionFilter) {
+            fonctionFilter.addEventListener('change', filterMembres);
+        }
+
+        function filterMembres() {
+            const selectedStatut = statutFilter?.value || '';
+            const selectedFonction = fonctionFilter?.value.toLowerCase() || '';
+            
+            const rows = document.querySelectorAll('.membre-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const statut = row.dataset.statut || '';
+                const fonction = row.dataset.fonction || '';
+
+                const matchStatut = !selectedStatut || statut === selectedStatut;
+                const matchFonction = !selectedFonction || fonction.includes(selectedFonction);
+
+                if (matchStatut && matchFonction) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Mettre à jour le compteur
+            const visibleCountEl = document.getElementById('visibleCount');
+            if (visibleCountEl) {
+                visibleCountEl.textContent = visibleCount;
+            }
+
+            // Afficher/masquer le message "Aucun résultat"
+            const noResults = document.getElementById('noResults');
+            const tableBody = document.getElementById('membresTableBody');
+            if (noResults && tableBody) {
+                if (visibleCount === 0) {
+                    noResults.style.display = 'block';
+                    tableBody.style.display = 'none';
+                } else {
+                    noResults.style.display = 'none';
+                    tableBody.style.display = '';
+                }
+            }
+        }
+
+        function resetFilters() {
+            if (statutFilter) statutFilter.value = '';
+            if (fonctionFilter) fonctionFilter.value = '';
+            filterMembres();
+        }
+
+        // Sélection multiple de membres
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const membreCheckboxes = document.querySelectorAll('.membre-checkbox');
+
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function() {
+                membreCheckboxes.forEach(checkbox => {
+                    if (checkbox.closest('.membre-row').style.display !== 'none') {
+                        checkbox.checked = selectAllCheckbox.checked;
+                    }
+                });
+            });
+        }
+
+        // Fonction de confirmation de suppression
+        function confirmDelete(membreName, deleteUrl, token) {
+            document.getElementById('deleteMembreName').textContent = membreName;
+            document.getElementById('deleteForm').action = deleteUrl;
+            document.getElementById('deleteToken').value = token;
+            
+            var deleteModal = new bootstrap.Modal(document.getElementById('globalDeleteModal'));
+            deleteModal.show();
+        }
+    </script>
+{% endblock %}

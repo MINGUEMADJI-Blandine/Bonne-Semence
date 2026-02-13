@@ -1,0 +1,281 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Résultats de recherche - {{ query }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid px-4 py-4">
+    {# En-tête de recherche #}
+    <div class="mb-4">
+        <h2 class="mb-2">
+            <i class="bi bi-search me-2"></i>Résultats de recherche
+        </h2>
+        <p class="text-muted">
+            Recherche pour : <strong>"{{ query }}"</strong> 
+            <span class="badge bg-primary ms-2">{{ totalResults }} résultat(s)</span>
+        </p>
+    </div>
+
+    {% if totalResults > 0 %}
+        {# Résultats : Membres #}
+        {% if membres|length > 0 %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people-fill text-primary me-2"></i>Membres
+                        <span class="badge bg-primary">{{ membres|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for membre in membres %}
+                            <a href="{{ path('pasteur_membre_show', {'id': membre.id}) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex align-items-center">
+                                    <div class="member-avatar-small me-3">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1 fw-bold">{{ membre.nomComplet }}</h6>
+                                                <p class="mb-0 text-muted small">
+                                                    <i class="bi bi-telephone me-1"></i>{{ membre.telephone ?? 'N/A' }}
+                                                    {% if membre.fonction %}
+                                                        <span class="mx-2">•</span>
+                                                        <i class="bi bi-briefcase me-1"></i>{{ membre.fonction }}
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                            <span class="badge badge-{{ membre.statut == 'actif' ? 'success' : 'secondary' }}">
+                                                {{ membre.statut|upper }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <i class="bi bi-chevron-right text-muted ms-3"></i>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Résultats : Équipe Dirigeante #}
+        {% if equipes|length > 0 %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-star-fill text-warning me-2"></i>Équipe Dirigeante
+                        <span class="badge bg-warning text-dark">{{ equipes|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for equipe in equipes %}
+                            <a href="{{ path('pasteur_equipe_show', {'id': equipe.id}) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex align-items-center">
+                                    <div class="equipe-avatar-small me-3">
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1 fw-bold">{{ equipe.nomComplet }}</h6>
+                                                <p class="mb-0 text-muted small">
+                                                    <i class="bi bi-award me-1"></i>{{ equipe.role ?? 'N/A' }}
+                                                    {% if equipe.telephone %}
+                                                        <span class="mx-2">•</span>
+                                                        <i class="bi bi-telephone me-1"></i>{{ equipe.telephone }}
+                                                    {% endif %}
+                                                </p>
+                                                {% if equipe.description %}
+                                                    <p class="mb-0 text-muted small mt-1">
+                                                        {{ equipe.description|length > 100 ? equipe.description|slice(0, 100) ~ '...' : equipe.description }}
+                                                    </p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <i class="bi bi-chevron-right text-muted ms-3"></i>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Résultats : Activités #}
+        {% if activites|length > 0 %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-event-fill text-success me-2"></i>Activités
+                        <span class="badge bg-success">{{ activites|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for activite in activites %}
+                            <a href="{{ path('pasteur_activite_show', {'id': activite.id}) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex align-items-center">
+                                    <div class="activite-avatar-small me-3">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1 fw-bold">{{ activite.nom }}</h6>
+                                        {% if activite.description %}
+                                            <p class="mb-0 text-muted small">
+                                                {{ activite.description|length > 120 ? activite.description|slice(0, 120) ~ '...' : activite.description }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                    <i class="bi bi-chevron-right text-muted ms-3"></i>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+    {% else %}
+        {# Aucun résultat #}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-search text-muted" style="font-size: 5rem;"></i>
+                <h4 class="mt-4 mb-2">Aucun résultat trouvé</h4>
+                <p class="text-muted mb-4">
+                    Aucun résultat ne correspond à votre recherche "<strong>{{ query }}</strong>"
+                </p>
+                <div class="mt-4">
+                    <p class="text-muted small mb-3">Suggestions :</p>
+                    <ul class="list-unstyled text-muted small">
+                        <li>• Vérifiez l'orthographe des mots</li>
+                        <li>• Essayez des termes plus généraux</li>
+                        <li>• Essayez des mots-clés différents</li>
+                    </ul>
+                </div>
+                <a href="{{ path('pasteur_dashboard') }}" class="btn btn-primary mt-3">
+                    <i class="bi bi-house me-1"></i>Retour au tableau de bord
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    {# Bouton retour #}
+    <div class="mt-4">
+        <a href="{{ path('pasteur_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour au tableau de bord
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        /* Avatars pour les résultats */
+        .member-avatar-small {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .equipe-avatar-small {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .activite-avatar-small {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* List items */
+        .list-group-item {
+            border-left: none;
+            border-right: none;
+            padding: 1rem 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .list-group-item:first-child {
+            border-top: none;
+        }
+
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+            padding-left: 2rem;
+        }
+
+        /* Badges */
+        .badge-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+        }
+
+        .badge-secondary {
+            background-color: #e2e3e5;
+            color: #41464b;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+        }
+
+        /* Card */
+        .card {
+            border-radius: 8px;
+        }
+
+        .card-header {
+            border-radius: 8px 8px 0 0 !important;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeInUp 0.4s ease;
+        }
+    </style>
+{% endblock %}
